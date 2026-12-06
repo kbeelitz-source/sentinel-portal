@@ -42,6 +42,7 @@
     <div class="flex items-center gap-2">
       <span id="userChip" class="hidden text-[11px] text-slate-300 font-medium"></span>
       <button id="navFeedBtn" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">Flags</button>
+      <button id="navKaisenBtn" class="hidden text-xs bg-violet-700 hover:bg-violet-600 text-white font-medium px-3 py-2 rounded-lg">Kaisen</button>
       <button id="navSettingsBtn" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">Settings</button>
       <button id="signOutBtn" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">Sign out</button>
     </div>
@@ -170,6 +171,118 @@
           <p id="settingsStatus" class="text-xs text-slate-400 mt-3"></p>
         </div>
       </section>
+      <!-- Kaisen view -->
+      <section id="kaisenView" class="hidden">
+        <div class="bg-slate-900 border border-violet-900 rounded-xl p-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Kaisen Browser</h2>
+              <p id="kaisenStatus" class="text-xs text-slate-400">Not loaded yet.</p>
+            </div>
+            <button id="kaisenRefreshBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">Refresh</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Roll-ups arrive from Lydia's phone about hourly once Kaisen's portal address is set in the app's Parent Settings. Times are America/Chicago.</p>
+        </div>
+
+        <div id="kaisenEmpty" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4">
+          <p class="text-sm text-slate-300">No Kaisen roll-ups yet. They will appear here after the phone's first accepted sync.</p>
+        </div>
+
+        <div id="kaisenBody" class="hidden">
+          <div class="grid md:grid-cols-3 gap-4 mb-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">YouTube today</h3>
+              <p id="kaisenYtLine" class="text-sm"></p>
+              <div class="w-full bg-slate-800 rounded-full h-2 mt-2"><div id="kaisenYtBar" class="bg-violet-500 h-2 rounded-full" style="width:0%"></div></div>
+              <p id="kaisenYtBonus" class="text-[11px] text-slate-400 mt-2"></p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">Drawing</h3>
+              <p id="kaisenDrawLine" class="text-sm"></p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">Ask (AI Q&amp;A)</h3>
+              <p id="kaisenAskLine" class="text-sm"></p>
+              <p class="text-[11px] text-slate-500 mt-1">Question sessions and minutes only — conversations are never stored.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 mb-2">Sites — time &amp; visits</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead><tr class="text-left text-slate-400">
+                  <th class="py-1 pr-2">Site</th><th class="py-1 pr-2">Today</th><th class="py-1 pr-2">Today visits</th>
+                  <th class="py-1 pr-2">Last 7 days</th><th class="py-1 pr-2">All time</th><th class="py-1">All-time visits</th>
+                </tr></thead>
+                <tbody id="kaisenSitesBody"></tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">“Last 7 days” sums each day's final roll-up snapshot. “Today” is the newest roll-up's today-snapshot, labelled with its day.</p>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 mb-2">Google Meet</h3>
+            <p id="kaisenMeetTotal" class="text-sm mb-2"></p>
+            <h4 class="text-[11px] font-bold text-slate-400 mb-1">Top 5 by hours</h4>
+            <div id="kaisenMeetTop" class="text-xs space-y-1 mb-3"></div>
+            <h4 class="text-[11px] font-bold text-slate-400 mb-1">Call log</h4>
+            <div id="kaisenMeetLog" class="text-xs space-y-1"></div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">Blocked attempts</h3>
+              <div id="kaisenBlocked" class="text-xs space-y-1"></div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">Late night (11 PM – 6 AM)</h3>
+              <div id="kaisenLateNight" class="text-xs space-y-1"></div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">Downloads</h3>
+              <div id="kaisenDownloads" class="text-xs space-y-1"></div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-slate-300 mb-2">New domains (first visits)</h3>
+              <div id="kaisenNewDomains" class="text-xs space-y-1"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 mb-2">Kaisen flags (flagged snippets from the browser)</h3>
+            <div id="kaisenFlags" class="text-xs space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-violet-900 rounded-xl p-4 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 mb-2">Parent controls</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Saved to this portal's Kaisen config. The phone applies caps and bonus set in its own Parent Settings today; portal edits are served by the sync-down endpoint and reach the phone once the app polls for them (Kaisen v1.1 does not poll yet).</p>
+          <label class="block text-xs text-slate-400 mb-1" for="kaisenDeviceId">Device ID (shown in Kaisen → Parent Settings)</label>
+          <input id="kaisenDeviceId" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm mb-3" placeholder="Device ID">
+          <h4 class="text-[11px] font-bold text-slate-400 mb-1">Daily caps (minutes per day)</h4>
+          <div id="kaisenCapsRows" class="space-y-2 mb-2"></div>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button id="kaisenAddCapBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">Add domain</button>
+            <button id="kaisenSaveCapsBtn" class="text-xs bg-violet-600 hover:bg-violet-700 text-white font-medium px-3 py-2 rounded-lg">Save caps</button>
+          </div>
+          <h4 class="text-[11px] font-bold text-slate-400 mb-1">Bonus time — today only</h4>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-xs text-slate-300">youtube.com:</span>
+            <button data-bonus-domain="youtube.com" data-bonus-min="15" class="kaisenBonusBtn text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">+15 min</button>
+            <button data-bonus-domain="youtube.com" data-bonus-min="30" class="kaisenBonusBtn text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">+30 min</button>
+            <button data-bonus-domain="youtube.com" data-bonus-min="60" class="kaisenBonusBtn text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-3 py-2 rounded-lg">+60 min</button>
+          </div>
+          <p id="kaisenBonusState" class="text-[11px] text-slate-400 mb-4"></p>
+          <h4 class="text-[11px] font-bold text-slate-400 mb-1">Extra blocked domains (one per line)</h4>
+          <textarea id="kaisenBlockedExtra" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm mb-2" placeholder="example.com"></textarea>
+          <button id="kaisenSaveBlockedBtn" class="text-xs bg-violet-600 hover:bg-violet-700 text-white font-medium px-3 py-2 rounded-lg">Save blocked list</button>
+          <p id="kaisenControlsStatus" class="text-xs text-slate-400 mt-3"></p>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -240,6 +353,7 @@
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('signOutBtn').classList.remove('hidden');
       document.getElementById('navFeedBtn').classList.remove('hidden');
+      document.getElementById('navKaisenBtn').classList.remove('hidden');
       document.getElementById('navSettingsBtn').classList.remove('hidden');
       const chip = document.getElementById('userChip');
       chip.textContent = email || '';
@@ -252,6 +366,7 @@
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('signOutBtn').classList.add('hidden');
       document.getElementById('navFeedBtn').classList.add('hidden');
+      document.getElementById('navKaisenBtn').classList.add('hidden');
       document.getElementById('navSettingsBtn').classList.add('hidden');
       document.getElementById('userChip').classList.add('hidden');
     }
@@ -285,8 +400,11 @@
     function showView(name) {
       document.getElementById('feedView').classList.toggle('hidden', name !== 'feed');
       document.getElementById('settingsView').classList.toggle('hidden', name !== 'settings');
+      document.getElementById('kaisenView').classList.toggle('hidden', name !== 'kaisen');
+      if (name === 'kaisen') loadKaisen();
     }
     document.getElementById('navFeedBtn').addEventListener('click', () => showView('feed'));
+    document.getElementById('navKaisenBtn').addEventListener('click', () => showView('kaisen'));
     document.getElementById('navSettingsBtn').addEventListener('click', () => showView('settings'));
 
     // ---------- feed ----------
@@ -715,6 +833,265 @@
       document.getElementById('exportStatus').textContent = 'Print window opened — choose "Save as PDF".';
       setTimeout(() => window.print(), 150);
     });
+
+    // ---------- Kaisen Browser ----------
+    let kaisenRollups = [];
+    let kaisenConfig = null;
+
+    function kChicagoDay(ms) {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date(ms));
+    }
+    function kFmtMs(ms) { return fmtChicago(new Date(ms).toISOString()); }
+    function kFmtDur(sec) {
+      sec = Math.max(0, Math.round(Number(sec) || 0));
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      if (h > 0) return h + ' h ' + m + ' min';
+      if (m > 0) return m + ' min';
+      return sec + ' sec';
+    }
+    function kPayload(r) { return (r && r.payload && typeof r.payload === 'object') ? r.payload : {}; }
+
+    async function loadKaisen() {
+      if (!sb) return;
+      const status = document.getElementById('kaisenStatus');
+      status.textContent = 'Loading…';
+      const { data, error } = await sb.from('kaisen_rollups')
+        .select('device_id, built_at, since, payload, received_at')
+        .order('built_at', { ascending: false })
+        .limit(300);
+      if (error) { status.textContent = 'Load failed: ' + error.message; return; }
+      kaisenRollups = data || [];
+      if (kaisenRollups.length) {
+        const dev = kaisenRollups[0].device_id;
+        const idInput = document.getElementById('kaisenDeviceId');
+        if (!idInput.value) idInput.value = dev;
+        const { data: cfgRows } = await sb.from('kaisen_config').select('*').eq('device_id', dev).limit(1);
+        kaisenConfig = (cfgRows && cfgRows[0]) || null;
+      } else {
+        kaisenConfig = null;
+      }
+      renderKaisen();
+    }
+
+    function kUnionEvents(field) {
+      const seen = new Set(); const out = [];
+      for (const r of kaisenRollups) {
+        const list = kPayload(r)[field];
+        if (!Array.isArray(list)) continue;
+        for (const e of list) {
+          const key = JSON.stringify(e);
+          if (seen.has(key)) continue;
+          seen.add(key); out.push(e);
+        }
+      }
+      return out;
+    }
+
+    function renderKaisen() {
+      const status = document.getElementById('kaisenStatus');
+      const empty = document.getElementById('kaisenEmpty');
+      const body = document.getElementById('kaisenBody');
+      renderKaisenControls();
+      if (!kaisenRollups.length) {
+        status.textContent = 'No roll-ups received yet.';
+        empty.classList.remove('hidden'); body.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden'); body.classList.remove('hidden');
+      const latest = kaisenRollups[0];
+      const lp = kPayload(latest);
+      status.textContent = 'Last roll-up built ' + kFmtMs(Number(latest.built_at)) +
+        ' · received ' + fmtChicago(latest.received_at) + ' · ' + kaisenRollups.length + ' roll-up(s) on file';
+
+      const caps = (kaisenConfig && kaisenConfig.caps) || { 'youtube.com': 180 };
+      const ytCapMin = Number(caps['youtube.com'] != null ? caps['youtube.com'] : 180);
+      const todayKey = kChicagoDay(Date.now());
+      const grants = (kaisenConfig && Array.isArray(kaisenConfig.bonus)) ? kaisenConfig.bonus : [];
+      const ytBonus = grants.filter(g => g && g.domain === 'youtube.com' && g.date === todayKey)
+        .reduce((s, g) => s + (Number(g.minutes) || 0), 0);
+
+      // Today's snapshot = newest roll-up built on its own day.
+      const todayRollup = kaisenRollups.find(r => kChicagoDay(Number(r.built_at)) === todayKey) || latest;
+      const tp = kPayload(todayRollup);
+      const todaySites = tp.sites_today || {};
+      let ytSec = 0;
+      for (const [host, s] of Object.entries(todaySites)) {
+        if ((host === 'youtube.com' || host.endsWith('.youtube.com')) && host !== 'music.youtube.com') {
+          ytSec += Number((s && s.activeSeconds) || 0);
+        }
+      }
+      const ytMin = ytSec / 60;
+      const ytAllowed = ytCapMin + ytBonus;
+      document.getElementById('kaisenYtLine').textContent =
+        Math.floor(ytMin) + ' of ' + ytAllowed + ' min used (' + kChicagoDay(Number(todayRollup.built_at)) + ')';
+      document.getElementById('kaisenYtBar').style.width =
+        Math.min(100, ytAllowed > 0 ? (ytMin / ytAllowed) * 100 : 0) + '%';
+      document.getElementById('kaisenYtBonus').textContent =
+        'Cap ' + ytCapMin + ' min' + (ytBonus ? ' + bonus ' + ytBonus + ' min today' : '') + ' · YouTube Music is not counted.';
+
+      document.getElementById('kaisenDrawLine').textContent =
+        'Today: ' + kFmtDur(tp.drawing_seconds_today || 0) + ' · All time: ' + kFmtDur(lp.drawing_seconds_total || 0);
+      document.getElementById('kaisenAskLine').textContent =
+        (lp.ask_count || 0) + ' session(s) · ' + kFmtDur(lp.ask_seconds || 0) + ' total';
+
+      // Sites table: today / last-7-days / all-time.
+      const week = {};
+      const byDay = {};
+      for (const r of kaisenRollups) {
+        const d = kChicagoDay(Number(r.built_at));
+        if (!byDay[d] || Number(r.built_at) > Number(byDay[d].built_at)) byDay[d] = r;
+      }
+      const days = Object.keys(byDay).sort().slice(-7);
+      for (const d of days) {
+        const st = kPayload(byDay[d]).sites_today || {};
+        for (const [host, s] of Object.entries(st)) {
+          if (!week[host]) week[host] = { activeSeconds: 0, visits: 0 };
+          week[host].activeSeconds += Number((s && s.activeSeconds) || 0);
+          week[host].visits += Number((s && s.visits) || 0);
+        }
+      }
+      const allTime = lp.sites_all_time || {};
+      const hosts = Array.from(new Set([...Object.keys(todaySites), ...Object.keys(week), ...Object.keys(allTime)]))
+        .sort((a, b) => Number((allTime[b] || {}).activeSeconds || 0) - Number((allTime[a] || {}).activeSeconds || 0));
+      document.getElementById('kaisenSitesBody').innerHTML = hosts.map(h => {
+        const t = todaySites[h] || {}, w = week[h] || {}, a = allTime[h] || {};
+        return '<tr class="border-t border-slate-800"><td class="py-1 pr-2 break-all">' + escHtml(h) + '</td>' +
+          '<td class="py-1 pr-2">' + kFmtDur(t.activeSeconds || 0) + '</td><td class="py-1 pr-2">' + (t.visits || 0) + '</td>' +
+          '<td class="py-1 pr-2">' + kFmtDur(w.activeSeconds || 0) + '</td>' +
+          '<td class="py-1 pr-2">' + kFmtDur(a.activeSeconds || 0) + '</td><td class="py-1">' + (a.visits || 0) + '</td></tr>';
+      }).join('') || '<tr><td class="py-2 text-slate-400" colspan="6">No site data yet.</td></tr>';
+
+      // Meet report.
+      const sessions = kUnionEvents('meet_sessions')
+        .filter(s => s && Number(s.end) > Number(s.start))
+        .sort((a, b) => Number(b.start) - Number(a.start));
+      document.getElementById('kaisenMeetTotal').textContent =
+        'Total Meet time (all time): ' + kFmtDur(lp.meet_total_seconds || 0) + ' · ' + sessions.length + ' call(s) on file';
+      const byPerson = {};
+      for (const s of sessions) {
+        const name = (s.person || '').trim() || 'Untagged';
+        byPerson[name] = (byPerson[name] || 0) + (Number(s.end) - Number(s.start)) / 1000;
+      }
+      const top = Object.entries(byPerson).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      document.getElementById('kaisenMeetTop').innerHTML = top.length
+        ? top.map(([n, sec], i) => '<p>' + (i + 1) + '. ' + escHtml(n) + ' — ' + kFmtDur(sec) + '</p>').join('')
+        : '<p class="text-slate-400">No calls yet.</p>';
+      document.getElementById('kaisenMeetLog').innerHTML = sessions.length
+        ? sessions.slice(0, 50).map(s => '<p>' + kFmtMs(Number(s.start)) + ' · ' + kFmtDur((Number(s.end) - Number(s.start)) / 1000) +
+            ' · ' + escHtml((s.person || '').trim() || 'Untagged') + '</p>').join('')
+        : '<p class="text-slate-400">No calls yet.</p>';
+
+      const blocked = kUnionEvents('blocked_attempts').sort((a, b) => Number(b.ts) - Number(a.ts));
+      document.getElementById('kaisenBlocked').innerHTML = blocked.length
+        ? blocked.slice(0, 50).map(b => '<p>' + kFmtMs(Number(b.ts)) + ' · ' + escHtml(b.host || '') +
+            ' <span class="text-slate-400">(' + escHtml(b.reason || '') + ')</span></p>').join('')
+        : '<p class="text-slate-400">None recorded.</p>';
+
+      const late = kUnionEvents('late_night').sort((a, b) => Number(b.ts) - Number(a.ts));
+      document.getElementById('kaisenLateNight').innerHTML = late.length
+        ? late.slice(0, 50).map(b => '<p>' + kFmtMs(Number(b.ts)) + ' · ' + escHtml(b.host || '') + '</p>').join('')
+        : '<p class="text-slate-400">None recorded.</p>';
+
+      const dls = kUnionEvents('downloads').sort((a, b) => Number(b.ts) - Number(a.ts));
+      document.getElementById('kaisenDownloads').innerHTML = dls.length
+        ? dls.slice(0, 50).map(d => '<p>' + kFmtMs(Number(d.ts)) + ' · ' + escHtml(d.name || '') +
+            ' <span class="text-slate-400">(' + escHtml(d.host || '') + ')</span></p>').join('')
+        : '<p class="text-slate-400">None recorded.</p>';
+
+      const newD = Array.from(new Set(kaisenRollups.flatMap(r => {
+        const nd = kPayload(r).new_domains; return Array.isArray(nd) ? nd : [];
+      })));
+      document.getElementById('kaisenNewDomains').innerHTML = newD.length
+        ? newD.map(h => '<p>' + escHtml(h) + '</p>').join('')
+        : '<p class="text-slate-400">None recorded.</p>';
+
+      const kflags = kUnionEvents('flags').sort((a, b) => Number(b.ts) - Number(a.ts));
+      document.getElementById('kaisenFlags').innerHTML = kflags.length
+        ? kflags.slice(0, 50).map(f => '<p><span class="font-bold px-1.5 py-0.5 rounded ' + severityClass(f.severity) + '">' +
+            escHtml(String(f.severity || '').toUpperCase()) + '</span> ' + kFmtMs(Number(f.ts)) + ' · ' +
+            escHtml(f.category || '') + ' <span class="text-slate-400">(' + escHtml(f.source || '') + ')</span><br>' +
+            '<span class="text-slate-300">' + escHtml(f.snippet || '') + '</span></p>').join('')
+        : '<p class="text-slate-400">No flagged snippets.</p>';
+    }
+
+    // ---------- Kaisen parent controls ----------
+    function kDeviceId() { return document.getElementById('kaisenDeviceId').value.trim(); }
+    function kControlsMsg(msg) { document.getElementById('kaisenControlsStatus').textContent = msg; }
+
+    function renderKaisenControls() {
+      const caps = (kaisenConfig && kaisenConfig.caps) || { 'youtube.com': 180 };
+      const wrap = document.getElementById('kaisenCapsRows');
+      wrap.innerHTML = '';
+      for (const [domain, minutes] of Object.entries(caps)) addCapRow(domain, minutes);
+      const todayKey = kChicagoDay(Date.now());
+      const grants = (kaisenConfig && Array.isArray(kaisenConfig.bonus)) ? kaisenConfig.bonus : [];
+      const byDomain = {};
+      for (const g of grants) {
+        if (g && g.date === todayKey) byDomain[g.domain] = (byDomain[g.domain] || 0) + (Number(g.minutes) || 0);
+      }
+      const parts = Object.entries(byDomain).map(([d, m]) => d + ': +' + m + ' min');
+      document.getElementById('kaisenBonusState').textContent =
+        parts.length ? 'Granted today (' + todayKey + '): ' + parts.join(' · ') : 'No bonus granted today.';
+      document.getElementById('kaisenBlockedExtra').value =
+        ((kaisenConfig && Array.isArray(kaisenConfig.blocked_extra)) ? kaisenConfig.blocked_extra : []).join('\n');
+    }
+    function addCapRow(domain, minutes) {
+      const wrap = document.getElementById('kaisenCapsRows');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = '<input type="text" class="kCapDomain flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm" placeholder="domain.com">' +
+        '<input type="number" min="0" class="kCapMinutes w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm" placeholder="min">' +
+        '<button type="button" class="kCapRemove text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium px-2 py-2 rounded-lg">Remove</button>';
+      row.querySelector('.kCapDomain').value = domain || '';
+      row.querySelector('.kCapMinutes').value = minutes != null ? minutes : '';
+      row.querySelector('.kCapRemove').addEventListener('click', () => row.remove());
+      wrap.appendChild(row);
+    }
+    document.getElementById('kaisenAddCapBtn').addEventListener('click', () => addCapRow('', ''));
+    function kCollectCaps() {
+      const caps = {};
+      document.querySelectorAll('#kaisenCapsRows > div').forEach(row => {
+        const d = row.querySelector('.kCapDomain').value.trim().toLowerCase();
+        const m = Number(row.querySelector('.kCapMinutes').value);
+        if (d && Number.isFinite(m) && m >= 0) caps[d] = Math.round(m);
+      });
+      return caps;
+    }
+    async function kSaveConfig(patch, okMsg) {
+      const dev = kDeviceId();
+      if (!dev) { kControlsMsg('Enter the device ID first (Kaisen → Parent Settings on the phone).'); return; }
+      if (!sb) { kControlsMsg('Portal is not configured.'); return; }
+      const base = kaisenConfig || { device_id: dev, caps: { 'youtube.com': 180 }, bonus: [], blocked_extra: [] };
+      const row = Object.assign({}, base, patch, { device_id: dev, updated_at: new Date().toISOString() });
+      const { data, error } = await sb.from('kaisen_config').upsert(row, { onConflict: 'device_id' }).select();
+      if (error) { kControlsMsg('Save failed: ' + error.message); return; }
+      kaisenConfig = (data && data[0]) || row;
+      renderKaisenControls();
+      kControlsMsg(okMsg + ' Saved ' + fmtChicago(new Date().toISOString()) + '.');
+    }
+    document.getElementById('kaisenSaveCapsBtn').addEventListener('click', () =>
+      kSaveConfig({ caps: kCollectCaps() }, 'Caps saved.'));
+    document.getElementById('kaisenSaveBlockedBtn').addEventListener('click', () => {
+      const list = document.getElementById('kaisenBlockedExtra').value
+        .split('\n').map(s => s.trim().toLowerCase()).filter(Boolean);
+      kSaveConfig({ blocked_extra: Array.from(new Set(list)) }, 'Blocked list saved.');
+    });
+    document.querySelectorAll('.kaisenBonusBtn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const dev = kDeviceId();
+        if (!dev) { kControlsMsg('Enter the device ID first (Kaisen → Parent Settings on the phone).'); return; }
+        const grants = (kaisenConfig && Array.isArray(kaisenConfig.bonus)) ? kaisenConfig.bonus.slice() : [];
+        grants.push({
+          domain: btn.getAttribute('data-bonus-domain'),
+          minutes: Number(btn.getAttribute('data-bonus-min')),
+          date: kChicagoDay(Date.now())
+        });
+        await kSaveConfig({ bonus: grants }, 'Bonus granted for today.');
+      });
+    });
+    document.getElementById('kaisenRefreshBtn').addEventListener('click', loadKaisen);
 
     initAuth();
   </script>
